@@ -1,0 +1,5 @@
+[
+  {"label": "car", "x_min": 570, "y_min": 500, "x_max": 710, "y_max": 610, "confidence": 0.91},
+  {"label": "pedestrian", "x_min": 820, "y_min": 510, "x_max": 860, "y_max": 650, "confidence": 0.82},
+  {"label": "cone", "x_min": 430, "y_min": 620, "x_max": 455, "y_max": 705, "confidence": 0.66}
+]

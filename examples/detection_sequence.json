@@ -1,0 +1,21 @@
+[
+  {
+    "timestamp_s": 0.0,
+    "detections": [
+      {"label": "car", "x_min": 570, "y_min": 500, "x_max": 710, "y_max": 610, "confidence": 0.91},
+      {"label": "cone", "x_min": 430, "y_min": 620, "x_max": 455, "y_max": 705, "confidence": 0.66}
+    ]
+  },
+  {
+    "timestamp_s": 0.5,
+    "detections": [
+      {"label": "car", "x_min": 568, "y_min": 510, "x_max": 712, "y_max": 625, "confidence": 0.93}
+    ]
+  },
+  {
+    "timestamp_s": 1.0,
+    "detections": [
+      {"label": "pedestrian", "x_min": 820, "y_min": 510, "x_max": 860, "y_max": 650, "confidence": 0.82}
+    ]
+  }
+]

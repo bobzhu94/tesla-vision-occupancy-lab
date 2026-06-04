@@ -1,0 +1,98 @@
+"""Command-line demo for the vision occupancy lab."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .camera import CameraModel
+from .occupancy import Detection, build_occupancy_grid
+from .report import build_report_payload
+from .risk import assess_corridor_risk
+from .temporal import DetectionFrame, fuse_temporal_occupancy
+
+
+def _load_json(path: Path) -> object:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+def _load_detections(data: object) -> list[Detection]:
+    if not isinstance(data, list):
+        raise ValueError("detection file must contain a JSON list")
+    return [Detection(**item) for item in data]
+
+
+def _load_frames(data: object) -> list[DetectionFrame]:
+    if not isinstance(data, list):
+        raise ValueError("sequence file must contain a JSON list of frames")
+    return [DetectionFrame.from_dict(item) for item in data]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build a toy pure-vision BEV occupancy grid.")
+    parser.add_argument(
+        "input",
+        type=Path,
+        help="JSON list of detections or timestamped detection frames",
+    )
+    parser.add_argument(
+        "--sequence",
+        action="store_true",
+        help="Read input as timestamped frames with temporal fusion",
+    )
+    parser.add_argument("--fov", type=float, default=90.0, help="Camera horizontal field of view")
+    parser.add_argument("--width", type=int, default=1280, help="Image width in pixels")
+    parser.add_argument("--height", type=int, default=960, help="Image height in pixels")
+    parser.add_argument("--lookahead", type=float, default=40.0, help="Risk lookahead distance in meters")
+    parser.add_argument("--occlusion-horizon", type=float, default=1.0, help="Seconds to retain hidden tracks")
+    parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format",
+    )
+    args = parser.parse_args(argv)
+
+    camera = CameraModel(width_px=args.width, height_px=args.height, horizontal_fov_deg=args.fov)
+    data = _load_json(args.input)
+    if args.sequence:
+        frames = _load_frames(data)
+        report = fuse_temporal_occupancy(
+            frames,
+            camera,
+            occlusion_horizon_s=args.occlusion_horizon,
+        )
+        grid = report.grid
+        risk = assess_corridor_risk(
+            grid,
+            lookahead_m=args.lookahead,
+            occluded_labels=tuple(track.label for track in report.tracks if track.occluded),
+        )
+    else:
+        detections = _load_detections(data)
+        report = None
+        grid = build_occupancy_grid(detections, camera)
+        risk = assess_corridor_risk(grid, lookahead_m=args.lookahead)
+
+    if args.format == "json":
+        print(json.dumps(build_report_payload(grid, risk, report), indent=2, sort_keys=True))
+        return 0
+
+    print(grid.to_ascii())
+    print()
+    print(f"risk_level={risk.level} score={risk.score} nearest_obstacle_m={risk.nearest_obstacle_m}")
+    print(f"blocking_labels={','.join(risk.blocking_labels) or 'none'}")
+    if risk.occluded_labels:
+        print(f"occluded_labels={','.join(risk.occluded_labels)}")
+    if report is not None:
+        print()
+        print("temporal_summary:")
+        for line in report.summary_lines():
+            print(f"  {line}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,15 @@
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vision-occupancy-lab"
+version = "0.1.0"
+description = "Educational pure-vision occupancy grid prototype inspired by Tesla Vision concepts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "AI Learning" }]
+keywords = ["tesla-vision", "autopilot", "occupancy-grid", "computer-vision", "adas"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Education",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/bobzhu94/tesla-vision-occupancy-lab"
+Repository = "https://github.com/bobzhu94/tesla-vision-occupancy-lab"
+
+[project.scripts]
+vision-occupancy-lab = "vision_occupancy_lab.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
