@@ -171,6 +171,7 @@ from memory-based risk.
 - Unit tests for geometry, occupancy, temporal fusion, risk, and reports.
 - GitHub Actions workflow for tests and CLI smoke checks.
 - Changelog, contribution guide, publish checklist, and safety policy.
+- Public evidence notes in `docs/public-evidence.md`.
 
 ## References
 
