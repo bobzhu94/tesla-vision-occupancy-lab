@@ -1,0 +1,21 @@
+{
+  "name": "dropped_frames",
+  "description": "A single dropped detector frame should retain the near car as an occluded blocker.",
+  "expected": {
+    "blocking_labels": ["car"],
+    "occluded_labels": ["car"],
+    "nearest_obstacle_m": 9.0
+  },
+  "frames": [
+    {
+      "timestamp_s": 0.0,
+      "detections": [
+        {"label": "car", "x_min": 570, "y_min": 500, "x_max": 710, "y_max": 610, "confidence": 0.91}
+      ]
+    },
+    {
+      "timestamp_s": 0.5,
+      "detections": []
+    }
+  ]
+}

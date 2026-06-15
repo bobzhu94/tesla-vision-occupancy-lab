@@ -1,0 +1,23 @@
+{
+  "name": "adjacent_lane_false_positive",
+  "description": "A confident adjacent-lane car should not be counted as an ego-lane blocker.",
+  "expected": {
+    "blocking_labels": [],
+    "occluded_labels": [],
+    "nearest_obstacle_m": null
+  },
+  "frames": [
+    {
+      "timestamp_s": 0.0,
+      "detections": [
+        {"label": "car", "x_min": 1010, "y_min": 500, "x_max": 1150, "y_max": 610, "confidence": 0.93}
+      ]
+    },
+    {
+      "timestamp_s": 0.5,
+      "detections": [
+        {"label": "car", "x_min": 1024, "y_min": 502, "x_max": 1164, "y_max": 612, "confidence": 0.92}
+      ]
+    }
+  ]
+}

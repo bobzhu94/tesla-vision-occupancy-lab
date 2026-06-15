@@ -1,0 +1,27 @@
+{
+  "name": "short_occlusion",
+  "description": "A near car becomes briefly hidden and should remain in the occlusion-aware risk explanation.",
+  "expected": {
+    "blocking_labels": ["car"],
+    "occluded_labels": ["car"],
+    "nearest_obstacle_m": 9.0
+  },
+  "frames": [
+    {
+      "timestamp_s": 0.0,
+      "detections": [
+        {"label": "car", "x_min": 570, "y_min": 500, "x_max": 710, "y_max": 610, "confidence": 0.91}
+      ]
+    },
+    {
+      "timestamp_s": 0.5,
+      "detections": [
+        {"label": "car", "x_min": 568, "y_min": 510, "x_max": 712, "y_max": 625, "confidence": 0.93}
+      ]
+    },
+    {
+      "timestamp_s": 1.0,
+      "detections": []
+    }
+  ]
+}

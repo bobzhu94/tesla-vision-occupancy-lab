@@ -41,7 +41,8 @@ This repository is for education and offline experimentation only.
 tesla_vision_occupancy_lab/
 |-- examples/
 |   |-- detections.json              # Single-frame detection sample
-|   `-- detection_sequence.json      # Multi-frame occlusion sample
+|   |-- detection_sequence.json      # Multi-frame occlusion sample
+|   `-- scenarios/                   # Benchmark fixtures for failure modes
 |-- src/vision_occupancy_lab/
 |   |-- camera.py                    # Pinhole camera geometry
 |   |-- occupancy.py                 # BEV occupancy grid projection
@@ -64,6 +65,7 @@ vision-occupancy-lab --sequence examples/detection_sequence.json
 vision-occupancy-lab --sequence --format json examples/detection_sequence.json
 vision-occupancy-lab --sequence --output reports/scenario.json examples/detection_sequence.json
 vision-occupancy-lab --sequence --output reports/scenario.html --report html examples/detection_sequence.json
+vision-occupancy-lab --benchmark examples/scenarios/short_occlusion.json
 ```
 
 On Windows PowerShell:
@@ -79,6 +81,7 @@ vision-occupancy-lab --sequence examples\detection_sequence.json
 vision-occupancy-lab --sequence --format json examples\detection_sequence.json
 vision-occupancy-lab --sequence --output reports\scenario.json examples\detection_sequence.json
 vision-occupancy-lab --sequence --output reports\scenario.html --report html examples\detection_sequence.json
+vision-occupancy-lab --benchmark examples\scenarios\short_occlusion.json
 ```
 
 If the package is not installed, run with `PYTHONPATH=src`:
@@ -89,6 +92,7 @@ PYTHONPATH=src python -m vision_occupancy_lab.cli examples/detections.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence examples/detection_sequence.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --format json examples/detection_sequence.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --output reports/scenario.html --report html examples/detection_sequence.json
+PYTHONPATH=src python -m vision_occupancy_lab.cli --benchmark examples/scenarios/short_occlusion.json
 ```
 
 ## Example Output
@@ -120,6 +124,28 @@ vision-occupancy-lab --sequence --output reports/scenario.html --report html exa
 The JSON artifact is suitable for automated checks. The HTML artifact shows the
 BEV map, visible blockers, occluded labels, risk summary, occupied cells, and
 temporal tracks in one file.
+
+## Benchmark Scenarios
+
+The `examples/scenarios/` fixtures make temporal occupancy failure modes
+repeatable:
+
+- `detector_jitter.json`: image-space box jitter around one near blocker.
+- `dropped_frames.json`: one empty detector frame with retained occlusion.
+- `adjacent_lane_false_positive.json`: confident adjacent-lane detection that
+  should not block the ego lane.
+- `short_occlusion.json`: a near blocker that disappears briefly and stays in
+  the risk explanation.
+
+Run a benchmark with:
+
+```bash
+vision-occupancy-lab --benchmark examples/scenarios/short_occlusion.json
+vision-occupancy-lab --benchmark --format json examples/scenarios/short_occlusion.json
+```
+
+The output tracks `false_blocking`, `missed_blocking`,
+`occlusion_retention`, and `nearest_obstacle_drift_m`.
 
 ## Core Ideas
 
@@ -157,6 +183,18 @@ predictions. The output is explainable by design:
 - `occluded`: whether the latest frame had no matching visible detection.
 - `predicted_until_s`: timestamp for the retained occlusion estimate.
 
+### Benchmark Metrics
+
+Benchmark scenarios compare observed risk labels against small expected labels.
+They intentionally focus on interpretable failure modes rather than aggregate
+leaderboards:
+
+- `false_blocking`: a reported ego-lane blocker that should not be blocking.
+- `missed_blocking`: an expected ego-lane blocker that was not reported.
+- `occlusion_retention`: expected hidden labels retained in the final report.
+- `nearest_obstacle_drift_m`: absolute drift from expected nearest blocker
+  distance.
+
 ### Lane-Corridor Risk
 
 Risk is scored only inside the ego lane and lookahead distance. Nearer obstacles
@@ -177,7 +215,6 @@ from memory-based risk.
 ## Roadmap
 
 - Add camera pitch and ground-plane depth estimation.
-- Add detector-jitter stress fixtures and temporal smoothing benchmarks.
 - Add scenario cards for cut-in, pedestrian occlusion, construction cones, and
   adjacent-lane false positives.
 - Evaluate against small public datasets such as KITTI-style annotations in an

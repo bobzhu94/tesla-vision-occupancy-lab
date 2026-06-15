@@ -5,6 +5,7 @@ vehicle interfaces, or safety-critical control logic.
 """
 
 from .camera import CameraModel, estimate_depth_from_box
+from .benchmark import BenchmarkResult, evaluate_scenario_data, format_benchmark_result
 from .occupancy import Detection, OccupancyCell, OccupancyGrid, build_occupancy_grid
 from .report import build_report_payload
 from .risk import RiskAssessment, assess_corridor_risk
@@ -12,6 +13,7 @@ from .temporal import DetectionFrame, TemporalOccupancyReport, TrackedCell, fuse
 
 __all__ = [
     "CameraModel",
+    "BenchmarkResult",
     "Detection",
     "DetectionFrame",
     "OccupancyCell",
@@ -23,5 +25,7 @@ __all__ = [
     "build_occupancy_grid",
     "build_report_payload",
     "estimate_depth_from_box",
+    "evaluate_scenario_data",
+    "format_benchmark_result",
     "fuse_temporal_occupancy",
 ]
