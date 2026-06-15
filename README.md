@@ -66,6 +66,7 @@ vision-occupancy-lab --sequence --format json examples/detection_sequence.json
 vision-occupancy-lab --sequence --output reports/scenario.json examples/detection_sequence.json
 vision-occupancy-lab --sequence --output reports/scenario.html --report html examples/detection_sequence.json
 vision-occupancy-lab --benchmark examples/scenarios/short_occlusion.json
+vision-occupancy-lab --depth-mode hybrid --format json examples/detections.json
 ```
 
 On Windows PowerShell:
@@ -82,6 +83,7 @@ vision-occupancy-lab --sequence --format json examples\detection_sequence.json
 vision-occupancy-lab --sequence --output reports\scenario.json examples\detection_sequence.json
 vision-occupancy-lab --sequence --output reports\scenario.html --report html examples\detection_sequence.json
 vision-occupancy-lab --benchmark examples\scenarios\short_occlusion.json
+vision-occupancy-lab --depth-mode hybrid --format json examples\detections.json
 ```
 
 If the package is not installed, run with `PYTHONPATH=src`:
@@ -93,6 +95,7 @@ PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence examples/detection_
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --format json examples/detection_sequence.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --output reports/scenario.html --report html examples/detection_sequence.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --benchmark examples/scenarios/short_occlusion.json
+PYTHONPATH=src python -m vision_occupancy_lab.cli --depth-mode hybrid --format json examples/detections.json
 ```
 
 ## Example Output
@@ -161,6 +164,21 @@ distance_m ~= f_px * H_m / h_px
 This is intentionally simple. It makes failure modes visible: class priors,
 truncated boxes, pitch changes, and detector jitter all affect distance.
 
+### Ground-Plane Projection
+
+The default `height` depth mode preserves the original object-height prior. For
+calibrated offline experiments, `ground` and `hybrid` modes estimate depth from
+the detection bottom center or an optional `ground_contact_y_px` field:
+
+```bash
+vision-occupancy-lab --depth-mode hybrid --format json examples/detections.json
+vision-occupancy-lab --sequence --depth-mode ground --format json examples/detection_sequence.json
+```
+
+Relevant camera arguments are `--vertical-fov`, `--pitch`, and
+`--mount-height`. JSON reports include `depth_comparison` entries so the selected
+depth can be compared with the height-prior and ground-plane estimates.
+
 ### Image to BEV
 
 Lateral offset is estimated from the detection center:
@@ -214,7 +232,6 @@ from memory-based risk.
 
 ## Roadmap
 
-- Add camera pitch and ground-plane depth estimation.
 - Add scenario cards for cut-in, pedestrian occlusion, construction cones, and
   adjacent-lane false positives.
 - Evaluate against small public datasets such as KITTI-style annotations in an

@@ -49,10 +49,19 @@ def main(argv: list[str] | None = None) -> int:
         help="Read input as a benchmark scenario with expected labels",
     )
     parser.add_argument("--fov", type=float, default=90.0, help="Camera horizontal field of view")
+    parser.add_argument("--vertical-fov", type=float, default=60.0, help="Camera vertical field of view")
+    parser.add_argument("--pitch", type=float, default=4.0, help="Camera pitch below horizon in degrees")
+    parser.add_argument("--mount-height", type=float, default=1.35, help="Camera mounting height in meters")
     parser.add_argument("--width", type=int, default=1280, help="Image width in pixels")
     parser.add_argument("--height", type=int, default=960, help="Image height in pixels")
     parser.add_argument("--lookahead", type=float, default=40.0, help="Risk lookahead distance in meters")
     parser.add_argument("--occlusion-horizon", type=float, default=1.0, help="Seconds to retain hidden tracks")
+    parser.add_argument(
+        "--depth-mode",
+        choices=("height", "ground", "hybrid"),
+        default="height",
+        help="Depth estimate source for occupancy projection",
+    )
     parser.add_argument(
         "--format",
         choices=("text", "json"),
@@ -72,7 +81,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    camera = CameraModel(width_px=args.width, height_px=args.height, horizontal_fov_deg=args.fov)
+    camera = CameraModel(
+        width_px=args.width,
+        height_px=args.height,
+        horizontal_fov_deg=args.fov,
+        vertical_fov_deg=args.vertical_fov,
+        pitch_deg=args.pitch,
+        mounting_height_m=args.mount_height,
+    )
     data = _load_json(args.input)
     if args.benchmark:
         if not isinstance(data, dict):
@@ -82,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             camera,
             occlusion_horizon_s=args.occlusion_horizon,
             lookahead_m=args.lookahead,
+            depth_mode=args.depth_mode,
         )
         payload = result.to_dict()
         if args.output is not None:
@@ -99,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
             frames,
             camera,
             occlusion_horizon_s=args.occlusion_horizon,
+            depth_mode=args.depth_mode,
         )
         grid = report.grid
         risk = assess_corridor_risk(
@@ -109,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         detections = _load_detections(data)
         report = None
-        grid = build_occupancy_grid(detections, camera)
+        grid = build_occupancy_grid(detections, camera, depth_mode=args.depth_mode)
         risk = assess_corridor_risk(grid, lookahead_m=args.lookahead)
 
     if args.output is not None:

@@ -23,3 +23,4 @@ jobs:
       - run: vision-occupancy-lab --sequence examples/detection_sequence.json
       - run: vision-occupancy-lab --sequence --format json examples/detection_sequence.json
       - run: vision-occupancy-lab --benchmark examples/scenarios/short_occlusion.json
+      - run: vision-occupancy-lab --depth-mode hybrid --format json examples/detections.json

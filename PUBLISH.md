@@ -18,6 +18,7 @@ python -m vision_occupancy_lab.cli examples/detections.json
 python -m vision_occupancy_lab.cli --sequence examples/detection_sequence.json
 python -m vision_occupancy_lab.cli --sequence --format json examples/detection_sequence.json
 python -m vision_occupancy_lab.cli --benchmark examples/scenarios/short_occlusion.json
+python -m vision_occupancy_lab.cli --depth-mode hybrid --format json examples/detections.json
 ```
 
 ## Current Verification Note

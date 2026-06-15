@@ -23,6 +23,8 @@ def test_report_payload_is_json_ready_for_single_frame_run():
 
     assert payload["risk"]["level"] == "high"
     assert payload["grid"]["cells"][0]["label"] == "car"
+    assert payload["depth_comparison"][0]["depth_source"] == "height"
+    assert payload["depth_comparison"][0]["height_prior_depth_m"] is not None
     assert payload["risk"]["blocking_labels"] == ["car"]
 
 

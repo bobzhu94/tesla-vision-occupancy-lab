@@ -7,7 +7,7 @@ question: what should a vision-only stack do when an object is briefly hidden?
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Iterable, Literal
 
 from .camera import CameraModel
 from .occupancy import Detection, OccupancyCell, OccupancyGrid, build_occupancy_grid
@@ -53,6 +53,9 @@ class TrackedCell:
     velocity_y_mps: float = 0.0
     occluded: bool = False
     predicted_until_s: float | None = None
+    depth_source: str = "height"
+    height_prior_depth_m: float | None = None
+    ground_plane_depth_m: float | None = None
 
     @property
     def age_s(self) -> float:
@@ -65,7 +68,15 @@ class TrackedCell:
     def to_cell(self) -> OccupancyCell:
         """Convert this tracked estimate back to a plain occupancy cell."""
 
-        return OccupancyCell(self.x_m, self.y_m, self.probability, self.label)
+        return OccupancyCell(
+            self.x_m,
+            self.y_m,
+            self.probability,
+            self.label,
+            depth_source=self.depth_source,
+            height_prior_depth_m=self.height_prior_depth_m,
+            ground_plane_depth_m=self.ground_plane_depth_m,
+        )
 
 
 @dataclass(frozen=True)
@@ -102,6 +113,7 @@ def fuse_temporal_occupancy(
     min_confidence: float = 0.35,
     association_radius_m: float = 3.0,
     occlusion_horizon_s: float = 1.0,
+    depth_mode: Literal["height", "ground", "hybrid"] = "height",
 ) -> TemporalOccupancyReport:
     """Fuse a sequence of detection frames into tracked occupancy cells.
 
@@ -121,6 +133,7 @@ def fuse_temporal_occupancy(
             cell_size_m=cell_size_m,
             max_distance_m=max_distance_m,
             min_confidence=min_confidence,
+            depth_mode=depth_mode,
         )
         last_grid = grid
         updated_indices: set[int] = set()
@@ -143,6 +156,9 @@ def fuse_temporal_occupancy(
                         first_seen_s=frame.timestamp_s,
                         last_seen_s=frame.timestamp_s,
                         observations=1,
+                        depth_source=cell.depth_source,
+                        height_prior_depth_m=cell.height_prior_depth_m,
+                        ground_plane_depth_m=cell.ground_plane_depth_m,
                     )
                 )
                 updated_indices.add(len(next_tracks) - 1)
@@ -164,6 +180,9 @@ def fuse_temporal_occupancy(
                 observations=previous.observations + 1,
                 velocity_x_mps=round((cell.x_m - previous.x_m) / dt, 3),
                 velocity_y_mps=round((cell.y_m - previous.y_m) / dt, 3),
+                depth_source=cell.depth_source,
+                height_prior_depth_m=cell.height_prior_depth_m,
+                ground_plane_depth_m=cell.ground_plane_depth_m,
             )
             updated_indices.add(match_index)
 
@@ -231,6 +250,9 @@ def _predict_temporarily_occluded(
                 velocity_y_mps=track.velocity_y_mps,
                 occluded=True,
                 predicted_until_s=round(timestamp_s, 3),
+                depth_source=track.depth_source,
+                height_prior_depth_m=track.height_prior_depth_m,
+                ground_plane_depth_m=track.ground_plane_depth_m,
             )
         )
     return predicted

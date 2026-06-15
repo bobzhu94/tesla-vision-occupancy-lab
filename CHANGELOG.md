@@ -9,6 +9,8 @@
 - Add `--output` report artifacts and offline HTML scenario reports.
 - Add benchmark scenarios for detector jitter, dropped frames, adjacent-lane false positives, and short occlusion.
 - Add benchmark metrics for false blocking, missed blocking, occlusion retention, and nearest-obstacle drift.
+- Add camera vertical FOV, pitch, mounting-height validation, and ground-plane projection depth mode.
+- Add report depth comparisons for height-prior and ground-plane estimates.
 - Add GitHub Actions workflow for tests and CLI smoke checks.
 - Add sequence fixture and tests for tracking, occlusion, and risk explanation.
 - Rewrite README in readable English with safety boundaries and roadmap.
