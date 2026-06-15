@@ -62,6 +62,8 @@ pytest
 vision-occupancy-lab examples/detections.json
 vision-occupancy-lab --sequence examples/detection_sequence.json
 vision-occupancy-lab --sequence --format json examples/detection_sequence.json
+vision-occupancy-lab --sequence --output reports/scenario.json examples/detection_sequence.json
+vision-occupancy-lab --sequence --output reports/scenario.html --report html examples/detection_sequence.json
 ```
 
 On Windows PowerShell:
@@ -75,6 +77,8 @@ pytest
 vision-occupancy-lab examples\detections.json
 vision-occupancy-lab --sequence examples\detection_sequence.json
 vision-occupancy-lab --sequence --format json examples\detection_sequence.json
+vision-occupancy-lab --sequence --output reports\scenario.json examples\detection_sequence.json
+vision-occupancy-lab --sequence --output reports\scenario.html --report html examples\detection_sequence.json
 ```
 
 If the package is not installed, run with `PYTHONPATH=src`:
@@ -84,6 +88,7 @@ PYTHONPATH=src python -m pytest
 PYTHONPATH=src python -m vision_occupancy_lab.cli examples/detections.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence examples/detection_sequence.json
 PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --format json examples/detection_sequence.json
+PYTHONPATH=src python -m vision_occupancy_lab.cli --sequence --output reports/scenario.html --report html examples/detection_sequence.json
 ```
 
 ## Example Output
@@ -101,6 +106,20 @@ temporal_summary:
   car occluded x=0.0 y=7.0 p=0.59 obs=2 stability=0.50 vx=0.00 vy=-2.00
   pedestrian visible x=3.0 y=8.0 p=0.82 obs=1 stability=0.25 vx=0.00 vy=0.00
 ```
+
+## Scenario Reports
+
+Sequence runs can emit deterministic offline artifacts while keeping the normal
+terminal output unchanged:
+
+```bash
+vision-occupancy-lab --sequence --output reports/scenario.json examples/detection_sequence.json
+vision-occupancy-lab --sequence --output reports/scenario.html --report html examples/detection_sequence.json
+```
+
+The JSON artifact is suitable for automated checks. The HTML artifact shows the
+BEV map, visible blockers, occluded labels, risk summary, occupied cells, and
+temporal tracks in one file.
 
 ## Core Ideas
 
@@ -159,7 +178,6 @@ from memory-based risk.
 
 - Add camera pitch and ground-plane depth estimation.
 - Add detector-jitter stress fixtures and temporal smoothing benchmarks.
-- Emit JSON and HTML reports for sequence runs.
 - Add scenario cards for cut-in, pedestrian occlusion, construction cones, and
   adjacent-lane false positives.
 - Evaluate against small public datasets such as KITTI-style annotations in an

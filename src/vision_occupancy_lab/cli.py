@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .camera import CameraModel
 from .occupancy import Detection, build_occupancy_grid
-from .report import build_report_payload
+from .report import build_report_payload, render_html_report
 from .risk import assess_corridor_risk
 from .temporal import DetectionFrame, fuse_temporal_occupancy
 
@@ -53,6 +53,17 @@ def main(argv: list[str] | None = None) -> int:
         default="text",
         help="Output format",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Optional path for a deterministic report artifact",
+    )
+    parser.add_argument(
+        "--report",
+        choices=("json", "html"),
+        default="json",
+        help="Report artifact format used with --output",
+    )
     args = parser.parse_args(argv)
 
     camera = CameraModel(width_px=args.width, height_px=args.height, horizontal_fov_deg=args.fov)
@@ -75,6 +86,14 @@ def main(argv: list[str] | None = None) -> int:
         report = None
         grid = build_occupancy_grid(detections, camera)
         risk = assess_corridor_risk(grid, lookahead_m=args.lookahead)
+
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        if args.report == "html":
+            args.output.write_text(render_html_report(grid, risk, report), encoding="utf-8")
+        else:
+            payload = build_report_payload(grid, risk, report)
+            args.output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     if args.format == "json":
         print(json.dumps(build_report_payload(grid, risk, report), indent=2, sort_keys=True))
