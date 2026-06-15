@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Literal
 
 from .camera import CameraModel
 from .risk import assess_corridor_risk
@@ -38,6 +38,7 @@ def evaluate_scenario_data(
     *,
     occlusion_horizon_s: float = 1.0,
     lookahead_m: float = 40.0,
+    depth_mode: Literal["height", "ground", "hybrid"] = "height",
 ) -> BenchmarkResult:
     """Evaluate one benchmark scenario dictionary."""
 
@@ -56,6 +57,7 @@ def evaluate_scenario_data(
         frames,
         camera or CameraModel(),
         occlusion_horizon_s=occlusion_horizon_s,
+        depth_mode=depth_mode,
     )
     risk = assess_corridor_risk(
         temporal.grid,

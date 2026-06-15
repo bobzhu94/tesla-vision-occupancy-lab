@@ -71,3 +71,20 @@ def test_risk_reports_occlusion_only_uncertainty():
     assert risk.level == "medium"
     assert risk.nearest_obstacle_m is None
     assert risk.occluded_labels == ("car",)
+
+
+def test_temporal_fusion_preserves_depth_metadata():
+    camera = CameraModel(width_px=1280, horizontal_fov_deg=90, vertical_fov_deg=60, pitch_deg=4)
+    frames = [
+        DetectionFrame(0.0, (Detection("car", 570, 500, 710, 625, 0.9),)),
+        DetectionFrame(0.5, (Detection("car", 568, 510, 712, 640, 0.92),)),
+    ]
+
+    report = fuse_temporal_occupancy(frames, camera, depth_mode="ground")
+
+    track = report.tracks[0]
+    cell = report.grid.cells[0]
+    assert track.depth_source == "ground"
+    assert track.ground_plane_depth_m is not None
+    assert cell.depth_source == "ground"
+    assert cell.ground_plane_depth_m == track.ground_plane_depth_m

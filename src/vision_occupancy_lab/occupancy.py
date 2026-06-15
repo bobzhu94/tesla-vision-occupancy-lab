@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Iterable, Literal
 
-from .camera import CameraModel, estimate_depth_from_box, estimate_lateral_offset
+from .camera import CameraModel, estimate_depth_from_box, estimate_ground_plane_depth, estimate_lateral_offset
 
 _CLASS_HEIGHT_M = {
     "car": 1.55,
@@ -27,6 +27,7 @@ class Detection:
     x_max: float
     y_max: float
     confidence: float
+    ground_contact_y_px: float | None = None
 
     @property
     def width_px(self) -> float:
@@ -39,6 +40,10 @@ class Detection:
     @property
     def center_x_px(self) -> float:
         return (self.x_min + self.x_max) / 2.0
+
+    @property
+    def bottom_y_px(self) -> float:
+        return self.ground_contact_y_px if self.ground_contact_y_px is not None else self.y_max
 
     def validate(self) -> None:
         if not 0.0 <= self.confidence <= 1.0:
@@ -58,6 +63,9 @@ class OccupancyCell:
     y_m: float
     probability: float
     label: str
+    depth_source: str = "height"
+    height_prior_depth_m: float | None = None
+    ground_plane_depth_m: float | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +108,7 @@ def build_occupancy_grid(
     cell_size_m: float = 1.0,
     max_distance_m: float = 80.0,
     min_confidence: float = 0.35,
+    depth_mode: Literal["height", "ground", "hybrid"] = "height",
 ) -> OccupancyGrid:
     """Project 2D detections into a sparse BEV occupancy grid.
 
@@ -108,18 +117,57 @@ def build_occupancy_grid(
     """
 
     camera = camera or CameraModel()
+    if depth_mode not in {"height", "ground", "hybrid"}:
+        raise ValueError("depth_mode must be one of: height, ground, hybrid")
     cells: list[OccupancyCell] = []
     for detection in detections:
         detection.validate()
         if detection.confidence < min_confidence:
             continue
         real_height_m = _CLASS_HEIGHT_M[detection.label]
-        depth_m = estimate_depth_from_box(detection.height_px, real_height_m, camera)
+        height_depth_m = estimate_depth_from_box(detection.height_px, real_height_m, camera)
+        ground_depth_m = _estimate_optional_ground_depth(detection, camera, depth_mode)
+        if depth_mode == "ground":
+            if ground_depth_m is None:
+                raise ValueError("ground depth is unavailable for this detection")
+            depth_m = ground_depth_m
+            depth_source = "ground"
+        elif depth_mode == "hybrid" and ground_depth_m is not None:
+            depth_m = ground_depth_m
+            depth_source = "ground"
+        else:
+            depth_m = height_depth_m
+            depth_source = "height"
         if depth_m > max_distance_m:
             continue
         x_m = estimate_lateral_offset(detection.center_x_px, depth_m, camera)
         quantized_x = round(x_m / cell_size_m) * cell_size_m
         quantized_y = round(depth_m / cell_size_m) * cell_size_m
         probability = min(0.99, 0.20 + 0.75 * detection.confidence)
-        cells.append(OccupancyCell(quantized_x, quantized_y, probability, detection.label))
+        cells.append(
+            OccupancyCell(
+                quantized_x,
+                quantized_y,
+                probability,
+                detection.label,
+                depth_source=depth_source,
+                height_prior_depth_m=round(height_depth_m, 3),
+                ground_plane_depth_m=round(ground_depth_m, 3) if ground_depth_m is not None else None,
+            )
+        )
     return OccupancyGrid(tuple(cells), cell_size_m=cell_size_m, max_distance_m=max_distance_m)
+
+
+def _estimate_optional_ground_depth(
+    detection: Detection,
+    camera: CameraModel,
+    depth_mode: str,
+) -> float | None:
+    if depth_mode not in {"ground", "hybrid"}:
+        return None
+    try:
+        return estimate_ground_plane_depth(detection.bottom_y_px, camera)
+    except ValueError:
+        if depth_mode == "ground":
+            raise
+        return None

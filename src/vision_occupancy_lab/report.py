@@ -24,6 +24,17 @@ def build_report_payload(
             "max_distance_m": grid.max_distance_m,
             "cells": [asdict(cell) for cell in grid.cells],
         },
+        "depth_comparison": [
+            {
+                "label": cell.label,
+                "x_m": cell.x_m,
+                "selected_depth_m": cell.y_m,
+                "depth_source": cell.depth_source,
+                "height_prior_depth_m": cell.height_prior_depth_m,
+                "ground_plane_depth_m": cell.ground_plane_depth_m,
+            }
+            for cell in grid.cells
+        ],
         "risk": {
             "score": risk.score,
             "level": risk.level,
@@ -60,9 +71,12 @@ def render_html_report(
         f"<td>{cell['x_m']}</td>"
         f"<td>{cell['y_m']}</td>"
         f"<td>{cell['probability']}</td>"
+        f"<td>{escape(str(cell['depth_source']))}</td>"
+        f"<td>{cell['height_prior_depth_m']}</td>"
+        f"<td>{cell['ground_plane_depth_m']}</td>"
         "</tr>"
         for cell in cells
-    ) or '<tr><td colspan="4">No occupied cells</td></tr>'
+    ) or '<tr><td colspan="7">No occupied cells</td></tr>'
     temporal_summary = "\n".join(
         f"<li>{escape(line)}</li>"
         for line in (temporal.summary_lines() if temporal is not None else ())
@@ -119,7 +133,7 @@ def render_html_report(
   <section aria-labelledby="cells">
     <h2 id="cells">Occupied cells</h2>
     <table>
-      <thead><tr><th>label</th><th>x_m</th><th>y_m</th><th>probability</th></tr></thead>
+      <thead><tr><th>label</th><th>x_m</th><th>y_m</th><th>probability</th><th>depth_source</th><th>height_prior_depth_m</th><th>ground_plane_depth_m</th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
   </section>
