@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .benchmark import evaluate_scenario_data, format_benchmark_result
 from .camera import CameraModel
 from .occupancy import Detection, build_occupancy_grid
 from .report import build_report_payload, render_html_report
@@ -42,6 +43,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Read input as timestamped frames with temporal fusion",
     )
+    parser.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="Read input as a benchmark scenario with expected labels",
+    )
     parser.add_argument("--fov", type=float, default=90.0, help="Camera horizontal field of view")
     parser.add_argument("--width", type=int, default=1280, help="Image width in pixels")
     parser.add_argument("--height", type=int, default=960, help="Image height in pixels")
@@ -68,6 +74,25 @@ def main(argv: list[str] | None = None) -> int:
 
     camera = CameraModel(width_px=args.width, height_px=args.height, horizontal_fov_deg=args.fov)
     data = _load_json(args.input)
+    if args.benchmark:
+        if not isinstance(data, dict):
+            raise ValueError("benchmark input must contain a JSON object")
+        result = evaluate_scenario_data(
+            data,
+            camera,
+            occlusion_horizon_s=args.occlusion_horizon,
+            lookahead_m=args.lookahead,
+        )
+        payload = result.to_dict()
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        if args.format == "json":
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            print(format_benchmark_result(result))
+        return 0
+
     if args.sequence:
         frames = _load_frames(data)
         report = fuse_temporal_occupancy(

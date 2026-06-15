@@ -1,0 +1,29 @@
+{
+  "name": "detector_jitter",
+  "description": "A centered car jitters across frames but should remain one straight-ahead blocker.",
+  "expected": {
+    "blocking_labels": ["car"],
+    "occluded_labels": [],
+    "nearest_obstacle_m": 9.0
+  },
+  "frames": [
+    {
+      "timestamp_s": 0.0,
+      "detections": [
+        {"label": "car", "x_min": 570, "y_min": 500, "x_max": 710, "y_max": 610, "confidence": 0.91}
+      ]
+    },
+    {
+      "timestamp_s": 0.4,
+      "detections": [
+        {"label": "car", "x_min": 566, "y_min": 502, "x_max": 714, "y_max": 614, "confidence": 0.9}
+      ]
+    },
+    {
+      "timestamp_s": 0.8,
+      "detections": [
+        {"label": "car", "x_min": 574, "y_min": 499, "x_max": 706, "y_max": 609, "confidence": 0.92}
+      ]
+    }
+  ]
+}
