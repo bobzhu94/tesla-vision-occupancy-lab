@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-06-15
 
 - Add temporal occupancy fusion for timestamped detection sequences.
 - Add short-horizon occlusion memory for recently hidden objects.
